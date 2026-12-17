@@ -1,0 +1,9 @@
+scan:
+  default-radius: 2
+  max-radius: 5
+  min-y: -50
+  max-y: 50
+  blocks-per-tick: 1400
+  suspicious-score: 14
+gui:
+  title: "<gradient:#8b5cf6:#22d3ee><bold>SUSCHUNK</bold></gradient> <dark_gray>•</dark_gray> <gray>Command Center</gray>"
