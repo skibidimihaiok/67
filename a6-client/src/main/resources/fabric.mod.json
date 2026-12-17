@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "a6",
+  "version": "${version}",
+  "name": "a6 Visual Client",
+  "description": "An original crimson-and-black visual client for Minecraft Java.",
+  "authors": ["a6"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.a6.client.A6Client"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
