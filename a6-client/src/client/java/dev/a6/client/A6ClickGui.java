@@ -1,6 +1,7 @@
 package dev.a6.client;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import java.util.List;
@@ -55,8 +56,10 @@ public final class A6ClickGui extends Screen {
         g.drawString(font, "CONFIG AUTO-SAVED", px + pw - 122, py + ph - 19, 0xFF71E0A1, false);
     }
 
-    @Override public boolean mouseClicked(double mx, double my, int button) {
-        if (button != 0) return super.mouseClicked(mx, my, button);
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() != 0) return super.mouseClicked(event, doubleClick);
+        double mx = event.x();
+        double my = event.y();
         for (int i = 0; i < modules.size(); i++) {
             int x = px + 14 + (i % 2) * 157, y = py + 47 + (i / 2) * 61;
             if (mx >= x && mx <= x + 145 && my >= y && my <= y + 53) {
@@ -66,7 +69,7 @@ public final class A6ClickGui extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(event, doubleClick);
     }
     @Override public boolean isPauseScreen() { return false; }
 }
