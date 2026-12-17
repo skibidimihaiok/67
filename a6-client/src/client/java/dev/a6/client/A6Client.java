@@ -11,6 +11,9 @@ import org.lwjgl.glfw.GLFW;
 
 public final class A6Client implements ClientModInitializer {
     public static final String MOD_ID = "a6";
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+        Identifier.fromNamespaceAndPath(MOD_ID, "main")
+    );
 
     @Override
     public void onInitializeClient() {
@@ -34,7 +37,7 @@ public final class A6Client implements ClientModInitializer {
 
     private static KeyMapping register(String translationKey, int key) {
         return KeyBindingHelper.registerKeyBinding(new KeyMapping(
-            translationKey, InputConstants.Type.KEYSYM, key, "category.a6"
+            translationKey, InputConstants.Type.KEYSYM, key, CATEGORY
         ));
     }
 }
