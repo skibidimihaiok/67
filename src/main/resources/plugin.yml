@@ -1,0 +1,14 @@
+name: SusChunkDetector
+version: 1.0.0
+main: dev.suschunk.detector.SusChunkDetector
+api-version: '1.21'
+description: Admin-only server-side underground structure scanner.
+commands:
+  suschunk:
+    description: Open the SusChunk Detector dashboard.
+    usage: /suschunk [scan [radius]|reload]
+    permission: suschunk.admin
+permissions:
+  suschunk.admin:
+    description: Access SusChunk Detector.
+    default: op
