@@ -5,5 +5,12 @@ scan:
   max-y: 50
   blocks-per-tick: 1400
   suspicious-score: 14
-gui:
-  title: "<gradient:#8b5cf6:#22d3ee><bold>SUSCHUNK</bold></gradient> <dark_gray>•</dark_gray> <gray>Command Center</gray>"
+
+# Right-click this item to open the admin GUI.
+tool:
+  material: COMPASS
+  name: "<red><bold>DOOMSDAY // SUSCHUNK UNIT</bold></red>"
+  lore:
+    - "<dark_gray>ADMIN CONTROL MODULE"
+    - "<gray>Right-click to open the scanner"
+    - "<red>AUTHORIZED STAFF ONLY"
