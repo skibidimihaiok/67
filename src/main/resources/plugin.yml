@@ -6,7 +6,7 @@ description: Admin-only server-side underground structure scanner.
 commands:
   suschunk:
     description: Open the SusChunk Detector dashboard.
-    usage: /suschunk [scan [radius]|reload]
+    usage: /suschunk [tool|scan [radius]|reload]
     permission: suschunk.admin
 permissions:
   suschunk.admin:
