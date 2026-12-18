@@ -17,13 +17,13 @@ import java.util.*;
 
 public final class SusChunkDetector extends JavaPlugin implements Listener {
     private final MiniMessage mm = MiniMessage.miniMessage();
-    private NamespacedKey actionKey;
+    private NamespacedKey actionKey, toolKey;
     private final Map<UUID, ScanTask> active = new HashMap<>();
     private final Map<UUID, List<Finding>> results = new HashMap<>();
 
     @Override public void onEnable() {
         saveDefaultConfig();
-        actionKey = new NamespacedKey(this, "action");
+        actionKey = new NamespacedKey(this, "action");\n        toolKey = new NamespacedKey(this, "suschunk_tool");
         Bukkit.getPluginManager().registerEvents(this, this);
     }
     @Override public void onDisable() { active.values().forEach(BukkitRunnable::cancel); active.clear(); }
@@ -36,19 +36,19 @@ public final class SusChunkDetector extends JavaPlugin implements Listener {
         it.setItemMeta(meta); return it;
     }
     private void background(Inventory inv) {
-        ItemStack pane = item(Material.GRAY_STAINED_GLASS_PANE, " ", null);
-        for (int i=0;i<inv.getSize();i++) inv.setItem(i,pane);
+        ItemStack pane = item(Material.BLACK_STAINED_GLASS_PANE, " ", null);
+        for (int i=0;i<inv.getSize();i++) inv.setItem(i,pane);\n        ItemStack edge = item(Material.RED_STAINED_GLASS_PANE, " ", null);\n        for (int i=0;i<inv.getSize();i++) if(i<9 || i>=inv.getSize()-9 || i%9==0 || i%9==8) inv.setItem(i,edge);
     }
     private Inventory menu(Player p, String title, int size) {
         Inventory inv = Bukkit.createInventory(new Holder(), size, c(title)); background(inv); return inv;
     }
     private void dashboard(Player p) {
-        Inventory inv=menu(p,"<gradient:#8b5cf6:#22d3ee><bold>SUSCHUNK</bold></gradient> <dark_gray>•</dark_gray> <gray>Command Center</gray>",54);
-        inv.setItem(10,item(Material.COMPASS,"<#a78bfa><bold>Start a scan</bold>","scan-menu","<gray>Inspect nearby chunks","<yellow>Click to configure"));
-        inv.setItem(12,item(Material.MAP,"<#22d3ee><bold>Latest findings</bold>","results","<gray>Review suspicious chunks","<yellow>Click to open"));
-        inv.setItem(14,item(Material.COMPARATOR,"<#fbbf24><bold>Configuration</bold>","settings","<gray>Radius, threshold and workload","<yellow>Click to edit"));
-        inv.setItem(16,item(Material.BOOK,"<#34d399><bold>Detection guide</bold>",null,"<gray>Server-side block heuristics","<gray>Findings require admin review"));
-        inv.setItem(31,item(Material.ENDER_EYE,"<white><bold>System status</bold>",null,
+        Inventory inv=menu(p,"<gradient:#ff2525:#7a0000><bold>DOOMSDAY</bold></gradient> <dark_gray>»</dark_gray> <white>SUSCHUNK</white>",54);
+        inv.setItem(10,item(Material.COMPASS,"<#ff4545><bold>START SCAN</bold>","scan-menu","<gray>Inspect nearby chunks","<yellow>Click to configure"));
+        inv.setItem(12,item(Material.WRITABLE_BOOK,"<#ff4545><bold>LATEST FINDINGS</bold>","results","<gray>Review suspicious chunks","<yellow>Click to open"));
+        inv.setItem(14,item(Material.REDSTONE_TORCH,"<#ff4545><bold>CONFIGURATION</bold>","settings","<gray>Radius, threshold and workload","<yellow>Click to edit"));
+        inv.setItem(16,item(Material.NETHER_STAR,"<white><bold>DETECTION GUIDE</bold>",null,"<gray>Server-side block heuristics","<gray>Findings require admin review"));
+        inv.setItem(31,item(Material.OBSERVER,"<white><bold>SCANNER STATUS</bold>",null,
             "<gray>World: <white>"+p.getWorld().getName(),
             "<gray>Chunk: <white>"+p.getLocation().getChunk().getX()+", "+p.getLocation().getChunk().getZ(),
             "<gray>Scanner: "+(active.containsKey(p.getUniqueId())?"<yellow>RUNNING":"<green>IDLE")));
@@ -56,23 +56,23 @@ public final class SusChunkDetector extends JavaPlugin implements Listener {
         p.openInventory(inv);
     }
     private void scanMenu(Player p) {
-        Inventory inv=menu(p,"<dark_gray>Scan Setup",27);
+        Inventory inv=menu(p,"<dark_red><bold>SCAN CONTROL",27);
         int radius=getConfig().getInt("scan.default-radius",2);
         inv.setItem(11,item(Material.MAP,"<#a78bfa><bold>Radius: "+radius+" chunks</bold>","radius","<gray>Click to cycle radius"));
-        inv.setItem(13,item(Material.LIME_CONCRETE,"<green><bold>RUN SCAN</bold>","scan","<gray>Scans around your current chunk"));
+        inv.setItem(13,item(Material.RED_CONCRETE,"<red><bold>EXECUTE SCAN</bold>","scan","<gray>Scans around your current chunk"));
         inv.setItem(15,item(Material.ARROW,"<white>Back","home"));
         p.openInventory(inv);
     }
     private void settings(Player p) {
-        Inventory inv=menu(p,"<dark_gray>Detector Configuration",27);
-        inv.setItem(10,item(Material.REDSTONE,"<#fbbf24><bold>Threshold: "+getConfig().getInt("scan.suspicious-score",14)+"</bold>","threshold","<gray>Lower = more sensitive"));
-        inv.setItem(12,item(Material.REPEATER,"<#22d3ee><bold>Workload: "+getConfig().getInt("scan.blocks-per-tick",1400)+"</bold>","workload","<gray>Blocks inspected per tick"));
-        inv.setItem(14,item(Material.DEEPSLATE,"<#a78bfa><bold>Minimum Y: "+getConfig().getInt("scan.min-y",-50)+"</bold>","depth","<gray>Lowest scanned level"));
+        Inventory inv=menu(p,"<dark_red><bold>MODULE SETTINGS",27);
+        inv.setItem(10,item(Material.REDSTONE,"<#ff4545><bold>THRESHOLD: "+getConfig().getInt("scan.suspicious-score",14)+"</bold>","threshold","<gray>Lower = more sensitive"));
+        inv.setItem(12,item(Material.REPEATER,"<#ff4545><bold>SCAN SPEED: "+getConfig().getInt("scan.blocks-per-tick",1400)+"</bold>","workload","<gray>Blocks inspected per tick"));
+        inv.setItem(14,item(Material.DEEPSLATE,"<#ff4545><bold>MINIMUM Y: "+getConfig().getInt("scan.min-y",-50)+"</bold>","depth","<gray>Lowest scanned level"));
         inv.setItem(16,item(Material.ARROW,"<white>Back","home"));
         p.openInventory(inv);
     }
     private void showResults(Player p) {
-        Inventory inv=menu(p,"<dark_gray>Latest Scan Findings",54);
+        Inventory inv=menu(p,"<dark_red><bold>SCAN INTELLIGENCE",54);
         List<Finding> list=results.getOrDefault(p.getUniqueId(),List.of()); int slot=10;
         for(Finding f:list.stream().limit(28).toList()) {
             inv.setItem(slot,item(f.score>=getConfig().getInt("scan.suspicious-score",14)?Material.RED_CONCRETE:Material.YELLOW_CONCRETE,
@@ -87,12 +87,12 @@ public final class SusChunkDetector extends JavaPlugin implements Listener {
     @Override public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if(!(sender instanceof Player p)){sender.sendMessage("Player only.");return true;}
         if(!p.hasPermission("suschunk.admin")){p.sendMessage(c("<red>No permission."));return true;}
-        if(args.length>0&&args[0].equalsIgnoreCase("reload")){reloadConfig();p.sendMessage(c("<green>Configuration reloaded."));return true;}
+        if(args.length>0&&args[0].equalsIgnoreCase("tool")){p.getInventory().addItem(createTool());p.sendMessage(c("<red>SusChunk Control Unit added to your inventory."));return true;}\n        if(args.length>0&&args[0].equalsIgnoreCase("reload")){reloadConfig();p.sendMessage(c("<green>Configuration reloaded."));return true;}
         if(args.length>0&&args[0].equalsIgnoreCase("scan")){int r=getConfig().getInt("scan.default-radius",2);if(args.length>1)try{r=Integer.parseInt(args[1]);}catch(NumberFormatException ignored){} startScan(p,r);return true;}
         dashboard(p);return true;
     }
 
-    @EventHandler public void click(InventoryClickEvent e) {
+    private ItemStack createTool() {\n        Material material; try { material=Material.valueOf(getConfig().getString("tool.material","COMPASS").toUpperCase(Locale.ROOT)); } catch(Exception ex) { material=Material.COMPASS; }\n        ItemStack stack=new ItemStack(material); ItemMeta meta=stack.getItemMeta();\n        meta.displayName(c(getConfig().getString("tool.name","<red><bold>DOOMSDAY // SUSCHUNK UNIT</bold></red>")));\n        meta.lore(getConfig().getStringList("tool.lore").stream().map(this::c).toList());\n        meta.getPersistentDataContainer().set(toolKey,PersistentDataType.BYTE,(byte)1); stack.setItemMeta(meta); return stack;\n    }\n    @EventHandler public void interact(PlayerInteractEvent e) {\n        if(e.getHand()!=org.bukkit.inventory.EquipmentSlot.HAND)return; ItemStack held=e.getItem();\n        if(held==null||!held.hasItemMeta()||!held.getItemMeta().getPersistentDataContainer().has(toolKey,PersistentDataType.BYTE))return;\n        if((e.getAction()==org.bukkit.event.block.Action.RIGHT_CLICK_AIR || e.getAction()==org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK)) { e.setCancelled(true); Player p=e.getPlayer(); if(p.hasPermission("suschunk.admin"))dashboard(p); else p.sendMessage(c("<red>No permission.")); }\n    }\n\n    @EventHandler public void click(InventoryClickEvent e) {
         if(!(e.getInventory().getHolder() instanceof Holder))return;
         e.setCancelled(true); if(!(e.getWhoClicked() instanceof Player p))return;
         ItemStack it=e.getCurrentItem(); if(it==null||!it.hasItemMeta())return;
